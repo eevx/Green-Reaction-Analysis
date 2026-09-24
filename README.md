@@ -2,20 +2,20 @@
 
 ## Overview
 
-This project explores what can be learned from experimental reaction data without treating reaction yield as the only measure of success.
+This project examines experimental reaction data using yield alongside material consumption.
 
-The analysis uses reaction records from the **Open Reaction Database (ORD)** and focuses mainly on N-arylation and Buchwald-Hartwig type reactions. The goal was to clean and structure the reaction records, understand the distribution of experimental conditions, normalize material usage, and identify reactions that give a good balance between yield and resource consumption.
+The analysis uses records from the **Open Reaction Database (ORD)**, focusing mainly on N-arylation and Buchwald-Hartwig reactions. The workflow cleans and structures the records, summarizes experimental conditions, normalizes material usage, and identifies reactions balancing yield with resource consumption.
 
-This project focuses on **data analysis and reaction optimization**. The final part of the analysis uses Pareto efficiency and material intensity to identify a smaller set of reactions that are both synthetically effective and comparatively resource-efficient.
+The project focuses on **data analysis and reaction optimization**. Pareto efficiency and material intensity help identify reactions that are synthetically effective while using comparatively fewer resources.
 
 
-## What I wanted to find out
+## Research question
 
 A high reaction yield does not necessarily mean that an experiment is efficient.
 
 For example, two reactions may both give around 80% yield, while one uses considerably more catalyst and solvent than the other. Looking only at yield would make them appear equally successful.
 
-This project therefore looks at several things together:
+The analysis considers several factors together:
 
 - Reaction yield
 - Reaction temperature
@@ -27,7 +27,7 @@ This project therefore looks at several things together:
 - Material intensity
 - Pareto efficiency
 
-The main question became:
+The central question is:
 
 > **Which reactions provide a good combination of high yield and relatively low material consumption?**
 
@@ -56,11 +56,11 @@ The input structures had a **100% SMILES parsing success rate**, which made it p
 
 ## Data cleaning and validation
 
-Before doing any analysis, I checked how complete the reaction records were.
+Reaction records were checked for completeness before analysis.
 
-The ORD schema contains considerably more information than is usually available in a simple reaction table. Each reaction can contain multiple inputs, reaction roles, amounts, identifiers, products and measurements.
+The ORD schema contains more information than a simple reaction table. Each record can include multiple inputs, reaction roles, amounts, identifiers, products, and measurements.
 
-I therefore extracted the relevant information into a pandas DataFrame and checked:
+Relevant fields were extracted into a pandas DataFrame and checked for:
 
 - Missing temperatures
 - Missing yields
@@ -72,7 +72,7 @@ I therefore extracted the relevant information into a pandas DataFrame and check
 - Product molecular weights
 - Solvent volumes
 
-The reaction inputs were also separated according to their reported roles.
+Inputs were grouped by their reported roles.
 
 ### Reaction roles
 
@@ -90,7 +90,7 @@ Other ORD roles can also occur, but these were the main categories encountered i
 
 ## Reaction classification
 
-The reactions were classified using the reaction type information contained in the ORD records.
+Reaction types were taken from the ORD records.
 
 There were **9 distinct reaction types** in the dataset.
 
@@ -103,7 +103,7 @@ The largest groups were:
 
 The remaining reaction types were much smaller.
 
-This imbalance was taken into account when interpreting the results. A reaction class with only a few examples can be interesting, but its statistics should not be treated as representative of that entire class.
+The class imbalance matters when interpreting results. Statistics for reaction classes with few examples are descriptive and should not be treated as representative of the entire class.
 
 
 ## Yield and temperature
@@ -131,20 +131,20 @@ Temperature was available for 746 reactions.
 | Minimum | 20 |
 | Maximum | 200 |
 
-Interestingly, temperature alone was not strongly associated with yield.
+Temperature alone showed little association with yield.
 
 The Spearman correlation between temperature and yield was:
 
 **-0.099**
 
-This is a weak relationship, suggesting that simply increasing reaction temperature does not explain the variation in yield across this dataset.
+This weak relationship indicates that temperature alone does not explain yield variation across the dataset.
 
 
 ## Normalizing reaction quantities
 
 Raw mass values are difficult to compare between reactions because the scale of an experiment can vary considerably.
 
-For this reason, the quantities were normalized relative to the number of moles of the aryl halide.
+Quantities were normalized to the number of moles of aryl halide.
 
 The following quantities were calculated:
 
@@ -153,7 +153,7 @@ The following quantities were calculated:
 - Catalyst mass per mol of aryl halide
 - Solvent volume per mol of aryl halide
 
-This made it possible to compare reactions on a more consistent basis.
+This provides a consistent basis for comparing reactions.
 
 The median normalized values were approximately:
 
@@ -164,24 +164,22 @@ The median normalized values were approximately:
 | Catalyst mass | 73.58 g/mol aryl |
 | Solvent volume | 4.69 L/mol aryl |
 
-The correlations between these normalized quantities and yield were also weak.
-
-For example:
+Correlations between the normalized quantities and yield were also weak:
 
 - Reactant mass per mol aryl: **Spearman = 0.12**
 - Reagent mass per mol aryl: **Spearman = -0.021**
 - Catalyst mass per mol aryl: **Spearman = 0.014**
 - Solvent volume per mol aryl: **Spearman = 0.001**
 
-This reinforced the idea that there is no single experimental quantity that can explain reaction performance across the entire dataset.
+No single experimental quantity appears to explain reaction performance across the full dataset.
 
 ## Pareto analysis
 
-Instead of ranking reactions using yield alone, I used a Pareto-based approach.
+Reactions were evaluated with a Pareto-based approach rather than ranked by yield alone.
 
 A reaction was considered Pareto-efficient when there was no other reaction that performed better across the selected objectives without being worse in the remaining ones.
 
-This gave:
+The analysis identified:
 
 **116 Pareto-efficient reactions**
 
@@ -189,11 +187,9 @@ which represents approximately:
 
 **16.2% of the analytical dataset**
 
-The Pareto frontier was particularly useful because it avoids forcing all reactions into a single ranking. A reaction can remain interesting because it provides a different trade-off between yield and resource usage.
+The Pareto frontier preserves trade-offs between yield and resource use instead of forcing every reaction into one ranking.
 
-The fraction of Pareto-efficient reactions also varied considerably between reaction types.
-
-For example:
+The share of Pareto-efficient reactions varied across reaction types:
 
 | Reaction type | Reactions | Pareto-efficient | Percentage |
 |---|---:|---:|---:|
@@ -209,9 +205,9 @@ The small sample sizes for some reaction types mean these percentages should be 
 
 ## Identifying promising reactions
 
-For a more practical shortlist, I applied a stricter set of conditions.
+For a practical shortlist, stricter conditions were applied.
 
-The reaction had to have:
+Each selected reaction met these criteria:
 
 - Yield above **70%**
 - Relatively low normalized solvent usage
@@ -224,3 +220,4 @@ Yield threshold:              70%
 Median normalized solvent:    4.68 L/mol aryl
 Median normalized catalyst:   73.58 g/mol aryl
 Median temperature:            100 °C
+```
